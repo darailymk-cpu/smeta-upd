@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Смета за 5 минут</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="estimate">
+    <header class="page-header">
+      <h1>Смета за 5 минут</h1>
+      <p>Заполните реквизиты и добавьте позиции — итог посчитается автоматически.</p>
+    </header>
+
+    <section class="card" aria-labelledby="details-heading">
+      <h2 id="details-heading">Реквизиты</h2>
+      <div class="details" id="details">
+        <label>От кого
+          <input type="text" name="sender">
+        </label>
+        <label>Для кого
+          <input type="text" name="recipient">
+        </label>
+        <label>Номер сметы
+          <input type="text" name="number">
+        </label>
+        <label>Дата
+          <input type="date" name="date">
+        </label>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="items-heading">
+      <h2 id="items-heading">Позиции</h2>
+      <table class="items" role="table" aria-labelledby="items-heading">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">Наименование</th>
+            <th scope="col" role="columnheader">Количество</th>
+            <th scope="col" role="columnheader">Единица</th>
+            <th scope="col" role="columnheader">Цена, ₸</th>
+            <th scope="col" role="columnheader">Сумма</th>
+            <th scope="col" role="columnheader"><span class="visually-hidden">Удаление</span></th>
+          </tr>
+        </thead>
+        <tbody id="items" role="rowgroup"></tbody>
+      </table>
+      <button class="add-button" id="add-item" type="button">+ Добавить позицию</button>
+    </section>
+
+    <section class="card total-card" aria-labelledby="total-heading">
+      <h2 id="total-heading">Итого к оплате</h2>
+      <output id="total" aria-labelledby="total-heading" aria-atomic="true">0 ₸</output>
+    </section>
+  </main>
+
+  <template id="item-template">
+    <tr role="row">
+      <td class="name-cell" role="cell">
+        <label><span class="mobile-label">Наименование</span>
+          <input type="text" name="name">
+        </label>
+      </td>
+      <td class="quantity-cell" role="cell">
+        <label><span class="mobile-label">Количество</span>
+          <input type="text" name="quantity" inputmode="decimal">
+        </label>
+      </td>
+      <td class="unit-cell" role="cell">
+        <label><span class="mobile-label">Единица</span>
+          <select name="unit">
+            <option value="шт">шт</option>
+            <option value="час">час</option>
+            <option value="услуга">услуга</option>
+          </select>
+        </label>
+      </td>
+      <td class="price-cell" role="cell">
+        <label><span class="mobile-label">Цена, ₸</span>
+          <input type="text" name="price" inputmode="decimal">
+        </label>
+      </td>
+      <td class="amount-cell" role="cell">
+        <span class="mobile-label">Сумма</span>
+        <span class="line-total">0 ₸</span>
+      </td>
+      <td class="remove-cell" role="cell">
+        <button class="remove-button" type="button" aria-label="Удалить позицию">✕</button>
+      </td>
+    </tr>
+  </template>
+</body>
+</html>
