@@ -17,6 +17,8 @@ const comment = document.querySelector('#comment');
 const printTitle = document.querySelector('#print-title');
 const numberField = details.querySelector('[name="number"]');
 const dateField = details.querySelector('[name="date"]');
+const copyEstimateButton = document.querySelector('#copy-estimate');
+const copyEstimateStatus = document.querySelector('#copy-estimate-status');
 const copyStatus = document.querySelector('#copy-status');
 const copyFallback = document.querySelector('#copy-fallback');
 const copyText = document.querySelector('#copy-text');
@@ -197,6 +199,7 @@ function preparePrint() {
 
 function clearCopyFeedback() {
   clearTimeout(copyStatusTimer);
+  copyEstimateStatus.textContent = '';
   copyStatus.textContent = '';
   copyFallback.hidden = true;
   copyText.value = '';
@@ -247,7 +250,7 @@ function estimateText(includeBreakdown) {
 
   const discountRate = readDiscountRate();
   const vatRate = readNumber(vat.value);
-  if (includeBreakdown) lines.push('', `Промежуточная сумма: ${subtotal.textContent}`);
+  if (includeBreakdown) lines.push('', `Сумма без скидки: ${subtotal.textContent}`);
   if (includeBreakdown || discountRate) {
     lines.push(`Скидка (${printNumberFormat.format(discountRate)}%): ${discountAmount.textContent}`);
   }
@@ -261,19 +264,33 @@ async function copyEstimate(includeBreakdown) {
   const attempt = ++copyAttempt;
   clearCopyFeedback();
   const message = estimateText(includeBreakdown);
+  const status = includeBreakdown ? copyEstimateStatus : copyStatus;
 
   try {
     await navigator.clipboard.writeText(message);
-    if (attempt !== copyAttempt) return;
-    copyStatus.textContent = includeBreakdown ? 'Смета скопирована' : 'Скопировано ✓';
-    copyStatusTimer = setTimeout(() => { copyStatus.textContent = ''; }, 2000);
   } catch {
     if (attempt !== copyAttempt) return;
+    status.after(copyFallback);
     copyText.value = message;
     copyFallback.hidden = false;
     copyText.focus();
     copyText.select();
+
+    if (!includeBreakdown) return;
+
+    try {
+      if (!document.execCommand('copy')) return;
+    } catch {
+      return;
+    }
+
+    clearCopyFeedback();
+    copyEstimateButton.focus();
   }
+
+  if (attempt !== copyAttempt) return;
+  status.textContent = includeBreakdown ? 'Смета скопирована' : 'Скопировано ✓';
+  copyStatusTimer = setTimeout(() => { status.textContent = ''; }, 2000);
 }
 
 function addAndFocus() {
@@ -316,7 +333,7 @@ details.addEventListener('input', saveEstimate);
 comment.addEventListener('input', saveEstimate);
 document.querySelector('#save-pdf').addEventListener('click', () => window.print());
 document.querySelector('#new-estimate').addEventListener('click', newEstimate);
-document.querySelector('#copy-estimate').addEventListener('click', () => copyEstimate(true));
+copyEstimateButton.addEventListener('click', () => copyEstimate(true));
 document.querySelector('#copy-whatsapp').addEventListener('click', () => copyEstimate(false));
 window.addEventListener('beforeprint', preparePrint);
 
