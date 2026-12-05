@@ -212,11 +212,6 @@ button {
   color: var(--accent);
 }
 
-#copy-estimate {
-  background-color: #ff8c00;
-  color: #182435;
-}
-
 .total-card {
   background: var(--accent-light);
 }
