@@ -2,9 +2,18 @@ const details = document.querySelector('#details');
 const items = document.querySelector('#items');
 const template = document.querySelector('#item-template');
 const addButton = document.querySelector('#add-item');
+const settings = document.querySelector('#estimate-settings');
+const discount = settings.querySelector('[name="discount"]');
+const vat = settings.querySelector('[name="vat"]');
+const currency = settings.querySelector('[name="currency"]');
+const priceCurrency = document.querySelector('#price-currency');
+const subtotal = document.querySelector('#subtotal');
+const discountAmount = document.querySelector('#discount-amount');
+const discountedSubtotal = document.querySelector('#discounted-subtotal');
+const vatAmount = document.querySelector('#vat-amount');
 const total = document.querySelector('#total');
 const storageKey = 'smeta.estimate';
-const amountFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
+const amountFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
 
 function today() {
   const now = new Date();
@@ -30,6 +39,7 @@ function saveEstimate() {
     localStorage.setItem(storageKey, JSON.stringify({
       details: readFields(details),
       items: Array.from(items.rows, readFields),
+      settings: readFields(settings),
     }));
   } catch {
     // The estimate stays editable when browser storage is unavailable.
@@ -46,23 +56,38 @@ function readNumber(value) {
 }
 
 function formatMoney(value) {
-  const amount = Number.isFinite(value) && value !== 0 ? value : 0;
-  return `${amountFormat.format(amount)} ₸`;
+  const amount = Number.isFinite(value) && Math.abs(value) >= 0.5 ? value : 0;
+  return `${amountFormat.format(amount)} ${currency.value}`;
+}
+
+function updateSummaryRow(element, value) {
+  element.textContent = formatMoney(value);
+  element.parentElement.hidden = !Number.isFinite(value) || Math.abs(value) < 0.5;
 }
 
 function recalculate() {
   let sum = 0;
+  priceCurrency.textContent = currency.value;
 
   for (const row of items.rows) {
     const quantity = readNumber(row.querySelector('[name="quantity"]').value);
     const price = readNumber(row.querySelector('[name="price"]').value);
     const product = quantity * price;
     const amount = Number.isFinite(product) ? Number(product.toFixed(2)) : 0;
+    row.querySelector('.price-currency').textContent = currency.value;
     row.querySelector('.line-total').textContent = formatMoney(amount);
     sum += amount;
   }
 
-  const formattedTotal = formatMoney(sum);
+  const discountValue = sum * (readNumber(discount.value) / 100);
+  const discountedSum = sum - discountValue;
+  const vatValue = discountedSum * (readNumber(vat.value) / 100);
+  subtotal.textContent = formatMoney(sum);
+  updateSummaryRow(discountAmount, -discountValue);
+  updateSummaryRow(discountedSubtotal, discountedSum);
+  updateSummaryRow(vatAmount, vatValue);
+
+  const formattedTotal = formatMoney(discountedSum + vatValue);
   if (total.value !== formattedTotal) total.value = formattedTotal;
 }
 
@@ -79,6 +104,7 @@ function addItem(values = {}) {
 
 function addAndFocus() {
   const row = addItem();
+  recalculate();
   saveEstimate();
   row.querySelector('[name="name"]').focus();
 }
@@ -114,12 +140,26 @@ items.addEventListener('input', (event) => {
 
 details.addEventListener('input', saveEstimate);
 
+settings.addEventListener('input', () => {
+  recalculate();
+  saveEstimate();
+});
+
 const saved = readEstimate();
 details.querySelector('[name="date"]').value = today();
 
 for (const field of details.querySelectorAll('[name]')) {
   const value = saved?.details?.[field.name];
   if (typeof value === 'string') field.value = value;
+}
+
+for (const field of [discount, vat]) {
+  const value = saved?.settings?.[field.name];
+  if (typeof value === 'string') field.value = value;
+}
+
+if (Array.from(currency.options).some((option) => option.value === saved?.settings?.currency)) {
+  currency.value = saved.settings.currency;
 }
 
 const savedItems = Array.isArray(saved?.items) ? saved.items : [{}];

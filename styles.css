@@ -69,6 +69,7 @@ label {
 }
 
 .details label,
+.estimate-settings label,
 .items th,
 .mobile-label {
   color: var(--muted);
@@ -95,7 +96,9 @@ select {
   padding: 8px;
 }
 
-.details input {
+.details input,
+.estimate-settings input,
+.estimate-settings select {
   margin-top: 6px;
   font-size: 1rem;
   font-weight: 400;
@@ -166,7 +169,7 @@ button {
 }
 
 .line-total,
-#total {
+.summary dd {
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -206,12 +209,38 @@ button {
 }
 
 .total-card {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px 24px;
   background: var(--accent-light);
+}
+
+.estimate-settings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+
+.summary {
+  margin: 16px 0 0;
+}
+
+.summary > div:where(:not([hidden])) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  align-items: baseline;
+  gap: 8px 16px;
+  padding: 6px 0;
+}
+
+.summary dd {
+  margin: 0;
+  text-align: right;
+}
+
+.summary .summary-total {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 1.25rem;
+  font-weight: 700;
 }
 
 #total {
@@ -293,7 +322,8 @@ button {
 }
 
 @media (max-width: 420px) {
-  .details {
+  .details,
+  .estimate-settings {
     grid-template-columns: 1fr;
   }
 }

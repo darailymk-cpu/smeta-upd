@@ -40,7 +40,7 @@
             <th scope="col" role="columnheader">Наименование</th>
             <th scope="col" role="columnheader">Количество</th>
             <th scope="col" role="columnheader">Единица</th>
-            <th scope="col" role="columnheader">Цена, ₸</th>
+            <th scope="col" role="columnheader">Цена, <span id="price-currency">₸</span></th>
             <th scope="col" role="columnheader">Сумма</th>
             <th scope="col" role="columnheader"><span class="visually-hidden">Удаление</span></th>
           </tr>
@@ -51,8 +51,44 @@
     </section>
 
     <section class="card total-card" aria-labelledby="total-heading">
-      <h2 id="total-heading">Итого к оплате</h2>
-      <output id="total" aria-labelledby="total-heading" aria-atomic="true">0 ₸</output>
+      <div class="estimate-settings" id="estimate-settings">
+        <label>Скидка, %
+          <input type="text" name="discount" inputmode="decimal" value="0">
+        </label>
+        <label>НДС, %
+          <input type="text" name="vat" inputmode="decimal" value="0">
+        </label>
+        <label>Валюта
+          <select name="currency">
+            <option value="₸">₸</option>
+            <option value="₽">₽</option>
+            <option value="$">$</option>
+            <option value="€">€</option>
+          </select>
+        </label>
+      </div>
+      <dl class="summary">
+        <div>
+          <dt>Сумма</dt>
+          <dd id="subtotal">0 ₸</dd>
+        </div>
+        <div hidden>
+          <dt>Скидка</dt>
+          <dd id="discount-amount">0 ₸</dd>
+        </div>
+        <div hidden>
+          <dt>Сумма со скидкой</dt>
+          <dd id="discounted-subtotal">0 ₸</dd>
+        </div>
+        <div hidden>
+          <dt>НДС</dt>
+          <dd id="vat-amount">0 ₸</dd>
+        </div>
+        <div class="summary-total">
+          <dt id="total-heading">Итого к оплате</dt>
+          <dd><output id="total" aria-labelledby="total-heading" aria-atomic="true">0 ₸</output></dd>
+        </div>
+      </dl>
     </section>
   </main>
 
@@ -78,7 +114,7 @@
         </label>
       </td>
       <td class="price-cell" role="cell">
-        <label><span class="mobile-label">Цена, ₸</span>
+        <label><span class="mobile-label">Цена, <span class="price-currency">₸</span></span>
           <input type="text" name="price" inputmode="decimal">
         </label>
       </td>
