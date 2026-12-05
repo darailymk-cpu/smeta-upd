@@ -70,6 +70,7 @@ label {
 
 .details label,
 .estimate-settings label,
+.comment-label,
 .items th,
 .mobile-label {
   color: var(--muted);
@@ -79,6 +80,7 @@ label {
 
 input,
 select,
+textarea,
 button {
   min-width: 44px;
   min-height: 44px;
@@ -90,7 +92,8 @@ button {
 }
 
 input,
-select {
+select,
+textarea {
   display: block;
   width: 100%;
   padding: 8px;
@@ -98,7 +101,8 @@ select {
 
 .details input,
 .estimate-settings input,
-.estimate-settings select {
+.estimate-settings select,
+.comment-label textarea {
   margin-top: 6px;
   font-size: 1rem;
   font-weight: 400;
@@ -215,7 +219,12 @@ button {
 .estimate-settings {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
   gap: 14px 16px;
+}
+
+.estimate-settings input[name="discount"] {
+  font-variant-numeric: tabular-nums;
 }
 
 .summary {
@@ -243,6 +252,16 @@ button {
   font-weight: 700;
 }
 
+.summary .total-words:not([hidden]) {
+  display: block;
+  text-align: right;
+}
+
+.total-words dt,
+.total-words dd {
+  display: inline;
+}
+
 #total {
   min-width: 0;
   color: var(--accent);
@@ -250,7 +269,35 @@ button {
   font-weight: 750;
 }
 
-@media (max-width: 640px) {
+.comment-label textarea {
+  resize: vertical;
+}
+
+.estimate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.total-card .estimate-actions {
+  justify-content: flex-end;
+}
+
+.copy-status:not(:empty),
+#copy-fallback {
+  margin-top: 16px;
+}
+
+#copy-fallback[hidden] {
+  display: none;
+}
+
+.print-only {
+  display: none;
+}
+
+@media screen and (max-width: 640px) {
   .items,
   .items tbody {
     display: block;
@@ -321,9 +368,129 @@ button {
   }
 }
 
-@media (max-width: 420px) {
+@media screen and (max-width: 420px) {
   .details,
   .estimate-settings {
     grid-template-columns: 1fr;
+  }
+}
+
+@page {
+  size: A4 portrait;
+  margin: 14mm;
+}
+
+@media print {
+  :root {
+    color: #000;
+    background: #fff;
+    font-size: 11pt;
+  }
+
+  .page-header,
+  .screen-only,
+  .estimate-settings,
+  .mobile-label,
+  .items :is(th, td):last-child,
+  input,
+  select,
+  textarea,
+  button {
+    display: none;
+  }
+
+  .print-only {
+    display: block;
+  }
+
+  .estimate {
+    width: auto;
+    margin: 0;
+    padding: 0;
+  }
+
+  #print-title {
+    font-size: 20pt;
+    letter-spacing: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .card {
+    margin-top: 5mm;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  h2 {
+    font-size: 12pt;
+    break-after: avoid;
+  }
+
+  .details {
+    margin-top: 2mm;
+  }
+
+  .details label,
+  .comment-label,
+  .items th,
+  #total {
+    color: inherit;
+  }
+
+  .print-value {
+    font-size: 11pt;
+    font-weight: 400;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .details .print-value,
+  .comment-label .print-value {
+    margin-top: 1mm;
+  }
+
+  .items {
+    margin: 2mm 0 0;
+  }
+
+  .items tr {
+    break-inside: avoid;
+  }
+
+  .items tr > :is(th, td):not(:last-child) {
+    padding: 1.5mm;
+    border: 1px solid #555;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  .items :is(.quantity-cell, .price-cell) {
+    text-align: right;
+  }
+
+  .summary {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 0 0 auto;
+    break-inside: avoid;
+  }
+
+  .summary > div:where(:not([hidden])) {
+    padding: 1mm 0;
+  }
+
+  .summary .summary-total {
+    border-color: #555;
+    font-size: 12pt;
+  }
+
+  #total {
+    font-size: inherit;
+  }
+
+  .signature {
+    margin-top: 6mm;
+    break-inside: avoid;
   }
 }

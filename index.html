@@ -13,6 +13,7 @@
       <h1>Смета за 5 минут</h1>
       <p>Заполните реквизиты и добавьте позиции — итог посчитается автоматически.</p>
     </header>
+    <h1 class="print-only" id="print-title"></h1>
 
     <section class="card" aria-labelledby="details-heading">
       <h2 id="details-heading">Реквизиты</h2>
@@ -23,10 +24,10 @@
         <label>Для кого
           <input type="text" name="recipient">
         </label>
-        <label>Номер сметы
+        <label class="screen-only">Номер сметы
           <input type="text" name="number">
         </label>
-        <label>Дата
+        <label class="screen-only">Дата
           <input type="date" name="date">
         </label>
       </div>
@@ -52,7 +53,7 @@
 
     <section class="card total-card" aria-labelledby="total-heading">
       <div class="estimate-settings" id="estimate-settings">
-        <label>Скидка, %
+        <label>Скидка, % (0–100)
           <input type="text" name="discount" inputmode="decimal" value="0">
         </label>
         <label>НДС, %
@@ -69,7 +70,7 @@
       </div>
       <dl class="summary">
         <div>
-          <dt>Сумма</dt>
+          <dt>Промежуточная сумма</dt>
           <dd id="subtotal">0 ₸</dd>
         </div>
         <div hidden>
@@ -88,7 +89,30 @@
           <dt id="total-heading">Итого к оплате</dt>
           <dd><output id="total" aria-labelledby="total-heading" aria-atomic="true">0 ₸</output></dd>
         </div>
+        <div class="total-words" hidden>
+          <dt>Сумма прописью:</dt>
+          <dd id="total-words"></dd>
+        </div>
       </dl>
+      <div class="estimate-actions screen-only">
+        <button class="add-button" id="copy-estimate" type="button">Скопировать смету</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <label class="comment-label">Комментарий
+        <textarea id="comment" rows="3" placeholder="Сроки, условия оплаты"></textarea>
+      </label>
+      <div class="estimate-actions screen-only">
+        <button class="add-button" id="save-pdf" type="button">Сохранить PDF</button>
+        <button class="add-button" id="copy-whatsapp" type="button">Скопировать для WhatsApp</button>
+        <button class="add-button" id="new-estimate" type="button">Новая смета</button>
+      </div>
+      <p class="copy-status screen-only" id="copy-status" role="status"></p>
+      <label class="comment-label screen-only" id="copy-fallback" hidden>Скопируйте текст вручную
+        <textarea id="copy-text" rows="6" readonly></textarea>
+      </label>
+      <p class="print-only signature">Подпись ____</p>
     </section>
   </main>
 
